@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafío de Productos Notables | Noveno EGB</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js para efectos de sonido sintetizados -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Canvas Confetti para celebración -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top right, #1e1b4b, #0f172a 60%, #020617);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .math-font {
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: -0.02em;
+        }
+
+        /* Efecto cristalino moderno */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+        }
+
+        .glass-card {
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Animaciones de botones estilo arcade */
+        .btn-arcade {
+            transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-arcade:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.45);
+        }
+        .btn-arcade:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        /* Animación de sacudida para respuesta incorrecta */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Animación de pulso suave para racha */
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 12px rgba(245, 158, 11, 0.35); }
+            50% { box-shadow: 0 0 24px rgba(245, 158, 11, 0.75); }
+        }
+        .streak-glow {
+            animation: pulseGlow 1.8s infinite;
+        }
+
+        /* Estilo de certificado imprimible/capturable */
+        .certificate-bg {
+            background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+            color: #0f172a;
+            border: 6px double #4f46e5;
+            position: relative;
+        }
+
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4f46e5;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+
+    <!-- BARRA SUPERIOR DE NAVEGACIÓN -->
+    <header class="w-full border-b border-slate-800/80 bg-slate-950/60 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/30 font-extrabold text-lg math-font">
+                    (a±b)²
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-white leading-tight">
+                        Desafío de Productos Notables
+                    </h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">Matemáticas • Noveno EGB</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Botón de Sonido -->
+                <button id="btn-sound" onclick="toggleSound()" title="Activar/Desactivar sonido"
+                    class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">
+                    <span id="sound-icon">🔊</span>
+                </button>
+
+                <!-- Botón Chuleta / Fórmulas de Ayuda -->
+                <button onclick="toggleFormulaModal(true)"
+                    class="btn-arcade flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 font-semibold text-xs sm:text-sm">
+                    <span>📘</span>
+                    <span>Fórmulas de Ayuda</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="flex-grow flex items-center justify-center px-4 py-6 sm:py-10">
+        <div class="w-full max-w-4xl">
+
+            <!-- ==================== PANTALLA 1: INICIO Y CONFIGURACIÓN ==================== -->
+            <section id="screen-start" class="glass-panel rounded-3xl p-6 sm:p-9">
+                <div class="text-center max-w-2xl mx-auto mb-7">
+                    <span class="inline-block px-3.5 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-bold uppercase tracking-wider mb-3">
+                        Unidad Educativa Fiscomisional Mons. «Luis Alfonso Crespo Chiriboga»
+                    </span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+                        ¡Pon a prueba tus <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400">Productos Notables</span>!
+                    </h2>
+                    <p class="text-slate-300 text-sm sm:text-base mt-2">
+                        Resuelve retos interactivos paso a paso, suma rachas de puntos y obtén tu certificado de práctica.
+                    </p>
+                </div>
+
+                <!-- Nombre del Estudiante y Paralelo -->
+                <div class="max-w-xl mx-auto mb-7 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label for="student-name" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                            Nombre y Apellido del Estudiante
+                        </label>
+                        <input type="text" id="student-name" placeholder="Ej. Camila Andrade"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 transition">
+                    </div>
+                    <div>
+                        <label for="student-parallel" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                            Paralelo
+                        </label>
+                        <select id="student-parallel"
+                            class="w-full px-3.5 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 transition">
+                            <option value="Paralelo A">Paralelo A</option>
+                            <option value="Paralelo B">Paralelo B</option>
+                            <option value="Paralelo C">Paralelo C</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Selección de Categoría -->
+                <div class="mb-7">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 text-center">
+                        1. Elige el tema que deseas entrenar
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="category-selector">
+                        <button type="button" data-cat="mix" onclick="selectCategory('mix')"
+                            class="cat-btn active p-4 rounded-2xl border-2 border-indigo-500 bg-indigo-500/20 text-left transition">
+                            <div class="text-xl mb-1">🚀</div>
+                            <div class="font-bold text-white text-sm">Desafío Mixto</div>
+                            <div class="text-xs text-slate-300 mt-1">Todos los casos combinados</div>
+                        </button>
+
+                        <button type="button" data-cat="binomio" onclick="selectCategory('binomio')"
+                            class="cat-btn p-4 rounded-2xl border border-slate-700/80 bg-slate-900/60 hover:border-slate-500 text-left transition">
+                            <div class="text-xl mb-1 math-font text-indigo-400 font-bold">(a±b)²</div>
+                            <div class="font-bold text-white text-sm">Cuadrado de Binomio</div>
+                            <div class="text-xs text-slate-400 mt-1">Positivo y negativo</div>
+                        </button>
+
+                        <button type="button" data-cat="diferencia" onclick="selectCategory('diferencia')"
+                            class="cat-btn p-4 rounded-2xl border border-slate-700/80 bg-slate-900/60 hover:border-slate-500 text-left transition">
+                            <div class="text-xl mb-1 math-font text-emerald-400 font-bold">(a+b)(a-b)</div>
+                            <div class="font-bold text-white text-sm">Suma por Diferencia</div>
+                            <div class="text-xs text-slate-400 mt-1">Diferencia de cuadrados</div>
+                        </button>
+
+                        <button type="button" data-cat="cubos" onclick="selectCategory('cubos')"
+                            class="cat-btn p-4 rounded-2xl border border-slate-700/80 bg-slate-900/60 hover:border-slate-500 text-left transition">
+                            <div class="text-xl mb-1 math-font text-pink-400 font-bold">a³ + b³</div>
+                            <div class="font-bold text-white text-sm">Suma de Cubos</div>
+                            <div class="text-xs text-slate-400 mt-1">Factorización notable</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Selección de Nivel -->
+                <div class="mb-8">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 text-center">
+                        2. Selecciona el nivel de dificultad
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto">
+                        <button type="button" data-lvl="basico" onclick="selectLevel('basico')"
+                            class="lvl-btn active p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-500/15 flex items-center gap-3 text-left transition">
+                            <span class="text-2xl">🌱</span>
+                            <div>
+                                <div class="font-bold text-white text-sm">Nivel Básico</div>
+                                <div class="text-xs text-slate-300">Coeficiente 1 (Ej. (x + 4)², x³ + 8)</div>
+                            </div>
+                        </button>
+
+                        <button type="button" data-lvl="avanzado" onclick="selectLevel('avanzado')"
+                            class="lvl-btn p-4 rounded-2xl border border-slate-700/80 bg-slate-900/60 hover:border-slate-500 flex items-center gap-3 text-left transition">
+                            <span class="text-2xl">⚡</span>
+                            <div>
+                                <div class="font-bold text-white text-sm">Nivel Avanzado</div>
+                                <div class="text-xs text-slate-400">Coeficientes compuestos (Ej. (2x - 3)², 8x³ + 27)</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Botón Comenzar -->
+                <div class="text-center">
+                    <button onclick="startGame()"
+                        class="btn-arcade w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 text-white font-extrabold text-base sm:text-lg shadow-xl shadow-indigo-600/30">
+                        ¡Comenzar Misión! 🎮
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== PANTALLA 2: TABLERO DE JUEGO ==================== -->
+            <section id="screen-game" class="hidden space-y-5">
+
+                <!-- HUD / Barra de Estado -->
+                <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+                    <!-- Vidas -->
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold uppercase text-slate-400">Vidas:</span>
+                        <div id="hud-lives" class="flex items-center gap-1 text-lg">❤️❤️❤️</div>
+                    </div>
+
+                    <!-- Progreso -->
+                    <div class="flex-grow max-w-xs mx-auto w-full sm:w-auto">
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span class="text-slate-300">Reto <span id="hud-current">1</span> de <span id="hud-total">10</span></span>
+                            <span id="hud-cat-badge" class="text-indigo-400">Cuadrado de Binomio</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="hud-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-300" style="width: 10%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Puntaje y Racha -->
+                    <div class="flex items-center gap-3">
+                        <div id="streak-container" class="px-3 py-1 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center gap-1.5">
+                            <span>🔥</span>
+                            <span id="hud-streak" class="font-extrabold text-amber-400 text-sm">0</span>
+                        </div>
+                        <div class="px-3.5 py-1 rounded-xl bg-indigo-500/20 border border-indigo-500/40 flex items-center gap-1.5">
+                            <span class="text-xs text-indigo-300 font-semibold">PTS:</span>
+                            <span id="hud-score" class="font-extrabold text-white text-base math-font">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarjeta del Problema Matemático -->
+                <div id="question-card" class="glass-panel rounded-3xl p-6 sm:p-9 text-center relative">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-xs font-semibold text-slate-300 mb-4">
+                        <span id="q-instruction">Desarrolla el producto notable:</span>
+                    </div>
+
+                    <!-- Expresión Matemática -->
+                    <div class="my-4 py-6 px-4 rounded-2xl bg-slate-950/80 border border-slate-800 shadow-inner">
+                        <div id="q-expression" class="math-font text-2xl sm:text-4xl md:text-5xl font-bold text-white tracking-wide">
+                            (x + 4)²
+                        </div>
+                    </div>
+
+                    <!-- Opciones de Respuesta -->
+                    <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-6">
+                        <!-- Generadas dinámicamente -->
+                    </div>
+
+                    <!-- Panel de Retroalimentación Paso a Paso -->
+                    <div id="feedback-box" class="hidden mt-6 text-left rounded-2xl p-5 border transition-all">
+                        <div class="flex items-start gap-3">
+                            <div id="feedback-icon" class="text-2xl mt-0.5">✅</div>
+                            <div class="flex-grow">
+                                <h4 id="feedback-title" class="font-extrabold text-base sm:text-lg">¡Excelente trabajo!</h4>
+                                <p id="feedback-error-tip" class="text-xs sm:text-sm mt-1 opacity-90"></p>
+                                
+                                <!-- Desglose paso a paso -->
+                                <div class="mt-3 p-3.5 rounded-xl bg-slate-950/75 border border-slate-800/90 space-y-1.5">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Procedimiento paso a paso:</div>
+                                    <div id="feedback-steps" class="text-xs sm:text-sm text-slate-200 space-y-1 math-font"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 flex justify-end">
+                            <button id="btn-next" onclick="nextQuestion()"
+                                class="btn-arcade px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm flex items-center gap-2">
+                                <span>Siguiente Reto</span>
+                                <span>➔</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== PANTALLA 3: RESULTADOS Y CERTIFICADO ==================== -->
+            <section id="screen-results" class="hidden space-y-6">
+                <div class="glass-panel rounded-3xl p-6 sm:p-8 text-center">
+                    <div id="res-emoji" class="text-5xl mb-3">🏆</div>
+                    <h2 id="res-headline" class="text-2xl sm:text-3xl font-extrabold text-white">¡Misión Completada!</h2>
+                    <p id="res-subhead" class="text-slate-300 text-sm sm:text-base mt-1">Aquí tienes el resumen de tu desempeño algebraico.</p>
+
+                    <!-- Métricas rápidas -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-6">
+                        <div class="glass-card rounded-2xl p-4">
+                            <div class="text-xs text-slate-400 font-bold uppercase">Puntaje Final</div>
+                            <div id="res-score" class="text-2xl font-extrabold text-indigo-400 math-font mt-1">0</div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-4">
+                            <div class="text-xs text-slate-400 font-bold uppercase">Aciertos</div>
+                            <div id="res-correct" class="text-2xl font-extrabold text-emerald-400 math-font mt-1">0/10</div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-4">
+                            <div class="text-xs text-slate-400 font-bold uppercase">Precisión</div>
+                            <div id="res-accuracy" class="text-2xl font-extrabold text-sky-400 math-font mt-1">0%</div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-4">
+                            <div class="text-xs text-slate-400 font-bold uppercase">Mejor Racha</div>
+                            <div id="res-streak" class="text-2xl font-extrabold text-amber-400 math-font mt-1">0 🔥</div>
+                        </div>
+                    </div>
+
+                    <!-- CERTIFICADO VISUAL PARA EVIDENCIA -->
+                    <div id="certificate-card" class="certificate-bg rounded-2xl p-6 sm:p-8 text-left shadow-2xl max-w-2xl mx-auto my-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b-2 border-indigo-200 pb-4 mb-4 gap-2">
+                            <div>
+                                <div class="text-[11px] font-extrabold uppercase tracking-widest text-indigo-700">
+                                    Unidad Educativa Fiscomisional Mons. «Luis Alfonso Crespo Chiriboga»
+                                </div>
+                                <div class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">
+                                    REPORTE DE PRÁCTICA INTERACTIVA
+                                </div>
+                            </div>
+                            <div class="px-3 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-xs self-start sm:self-center">
+                                Noveno EGB • Matemáticas
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm mb-5">
+                            <div>
+                                <span class="text-slate-500 text-xs block font-bold uppercase">Estudiante:</span>
+                                <span id="cert-student" class="font-extrabold text-slate-900 text-base">Estudiante de Noveno EGB</span>
+                                <span id="cert-parallel" class="ml-1.5 px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-xs font-bold">Paralelo A</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-500 text-xs block font-bold uppercase">Fecha y Hora:</span>
+                                <span id="cert-date" class="font-semibold text-slate-800">--/--/2026</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-500 text-xs block font-bold uppercase">Tema Practicado:</span>
+                                <span id="cert-topic" class="font-bold text-indigo-700">Productos Notables (Mixto)</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-500 text-xs block font-bold uppercase">Nivel y Calificación:</span>
+                                <span id="cert-grade" class="font-extrabold text-emerald-700">Básico • 10/10 (100%)</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-3 border-t border-slate-200 text-xs text-slate-500">
+                            <span>Destreza: M.4.1.33. Productos notables</span>
+                            <span id="cert-code" class="math-font font-bold text-slate-700">ID: #PN-2026</span>
+                        </div>
+                    </div>
+
+                    <!-- Estado de registro en Google Sheets -->
+                    <div class="max-w-2xl mx-auto mb-5 flex items-center justify-center">
+                        <div id="sync-status-badge" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs sm:text-sm font-bold text-slate-300">
+                            <span id="sync-status-icon">⏳</span>
+                            <span id="sync-status-text">Preparando registro en Google Sheets...</span>
+                        </div>
+                    </div>
+
+                    <!-- Botones de Acción Final -->
+                    <div class="flex flex-wrap items-center justify-center gap-3 mt-4">
+                        <button id="btn-resend-reg" onclick="sendRegistrationToSheets()"
+                            class="btn-arcade px-5 py-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 font-bold text-sm flex items-center gap-2">
+                            <span>☁️</span>
+                            <span>Reenviar registro</span>
+                        </button>
+                        <button onclick="copySummary()"
+                            class="btn-arcade px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-bold text-sm flex items-center gap-2">
+                            <span>📋</span>
+                            <span id="copy-btn-text">Copiar resumen</span>
+                        </button>
+                        <button onclick="restartSameConfig()"
+                            class="btn-arcade px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm flex items-center gap-2">
+                            <span>🔄</span>
+                            <span>Practicar de Nuevo</span>
+                        </button>
+                        <button onclick="goToMenu()"
+                            class="btn-arcade px-5 py-3 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/40 font-bold text-sm">
+                            Cambiar Tema / Nivel
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="text-center py-4 px-4 text-xs text-slate-500 border-t border-slate-900">
+        Recurso interactivo de apoyo para la Ficha de Trabajo de Productos Notables • Noveno EGB
+    </footer>
+
+    <!-- ==================== MODAL: CHULETA / FÓRMULAS DE AYUDA ==================== -->
+    <div id="formula-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden border border-indigo-500/30">
+            <!-- Cabecera Modal -->
+            <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/80">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-xl">📘</span>
+                    <h3 class="font-extrabold text-white text-base sm:text-lg">Chuleta: Fórmulas de Productos Notables</h3>
+                </div>
+                <button onclick="toggleFormulaModal(false)" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Contenido Desplazable -->
+            <div class="p-6 overflow-y-auto space-y-5 text-sm">
+                <!-- Caso 1 -->
+                <div class="p-4 rounded-2xl bg-slate-900/90 border border-indigo-500/30">
+                    <div class="font-extrabold text-indigo-400 text-base mb-1">1. Cuadrado de un Binomio (Positivo y Negativo)</div>
+                    <p class="text-slate-300 text-xs mb-2">Cuadrado del 1° término, ± el doble producto del 1° por el 2°, más el cuadrado del 2° término.</p>
+                    <div class="p-2.5 rounded-xl bg-slate-950 math-font text-emerald-300 font-bold text-xs sm:text-sm space-y-1">
+                        <div>(a + b)² = a² + 2ab + b²</div>
+                        <div>(a - b)² = a² - 2ab + b²</div>
+                    </div>
+                    <div class="mt-2.5 text-xs text-slate-400">
+                        <strong class="text-slate-200">Ejemplo:</strong> <span class="math-font">(2x - 3)² = (2x)² - 2(2x)(3) + 3² = 4x² - 12x + 9</span>
+                    </div>
+                </div>
+
+                <!-- Caso 2 -->
+                <div class="p-4 rounded-2xl bg-slate-900/90 border border-emerald-500/30">
+                    <div class="font-extrabold text-emerald-400 text-base mb-1">2. Suma por la Diferencia</div>
+                    <p class="text-slate-300 text-xs mb-2">Cuadrado del primer término MENOS el cuadrado del segundo término (no hay término central).</p>
+                    <div class="p-2.5 rounded-xl bg-slate-950 math-font text-emerald-300 font-bold text-xs sm:text-sm">
+                        (a + b)(a - b) = a² - b²
+                    </div>
+                    <div class="mt-2.5 text-xs text-slate-400">
+                        <strong class="text-slate-200">Ejemplo:</strong> <span class="math-font">(x + 5)(x - 5) = x² - 5² = x² - 25</span>
+                    </div>
+                </div>
+
+                <!-- Caso 3 -->
+                <div class="p-4 rounded-2xl bg-slate-900/90 border border-pink-500/30">
+                    <div class="font-extrabold text-pink-400 text-base mb-1">3. Suma de Cubos</div>
+                    <p class="text-slate-300 text-xs mb-2">Se extraen las raíces cúbicas (a y b) y se multiplica su suma por el trinomio <span class="math-font">(a² - ab + b²)</span>.</p>
+                    <div class="p-2.5 rounded-xl bg-slate-950 math-font text-pink-300 font-bold text-xs sm:text-sm">
+                        a³ + b³ = (a + b)(a² - ab + b²)
+                    </div>
+                    <div class="mt-2.5 text-xs text-slate-400">
+                        <strong class="text-slate-200">Ejemplo:</strong> <span class="math-font">x³ + 27 = (x)³ + (3)³ = (x + 3)(x² - 3x + 9)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pie Modal -->
+            <div class="px-6 py-3.5 border-t border-slate-800 bg-slate-900/80 text-right">
+                <button onclick="toggleFormulaModal(false)" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm">
+                    ¡Entendido, volver al reto!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LÓGICA DEL JUEGO EN JAVASCRIPT ==================== -->
+    <script>
+        // URL de la aplicación web publicada en Google Apps Script para registrar partidas
+        const GOOGLE_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwwQs-BTKz4jI4rrXk7gjZIvlV065iSlzVOyQpdLWgPyoVlTxWMJDJ4wlezr58B816Gig/exec";
+
+        // --- ESTADO GLOBAL DEL JUEGO ---
+        const state = {
+            studentName: '',
+            studentParallel: 'Paralelo A',
+            category: 'mix', // 'mix' | 'binomio' | 'diferencia' | 'cubos'
+            level: 'basico', // 'basico' | 'avanzado'
+            totalQuestions: 10,
+            currentIndex: 0,
+            score: 0,
+            streak: 0,
+            maxStreak: 0,
+            correctCount: 0,
+            lives: 3,
+            questions: [],
+            answeredCurrent: false,
+            soundEnabled: true,
+            lastPayload: null
+        };
+
+        // --- SISTEMA DE SONIDO CON TONE.JS ---
+        let synth = null;
+        function playSound(type) {
+            if (!state.soundEnabled) return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                    synth.volume.value = -8;
+                }
+                const now = Tone.now();
+                if (type === 'correct') {
+                    synth.triggerAttackRelease(['C5', 'E5', 'G5'], '16n', now);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease(['E3', 'Bb2'], '8n', now);
+                } else if (type === 'win') {
+                    synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '8n', now);
+                } else if (type === 'click') {
+                    synth.triggerAttackRelease('G4', '32n', now);
+                }
+            } catch (e) {
+                // Ignorar errores de audio en navegadores sin interacción previa
+            }
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+        }
+
+        // --- NAVEGACIÓN Y CONFIGURACIÓN ---
+        function selectCategory(cat) {
+            playSound('click');
+            state.category = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.classList.add('active', 'border-2', 'border-indigo-500', 'bg-indigo-500/20');
+                    btn.classList.remove('border', 'border-slate-700/80', 'bg-slate-900/60');
+                } else {
+                    btn.classList.remove('active', 'border-2', 'border-indigo-500', 'bg-indigo-500/20');
+                    btn.classList.add('border', 'border-slate-700/80', 'bg-slate-900/60');
+                }
+            });
+        }
+
+        function selectLevel(lvl) {
+            playSound('click');
+            state.level = lvl;
+            document.querySelectorAll('.lvl-btn').forEach(btn => {
+                if (btn.dataset.lvl === lvl) {
+                    btn.classList.add('active', 'border-2', 'border-emerald-500', 'bg-emerald-500/15');
+                    btn.classList.remove('border', 'border-slate-700/80', 'bg-slate-900/60');
+                } else {
+                    btn.classList.remove('active', 'border-2', 'border-emerald-500', 'bg-emerald-500/15');
+                    btn.classList.add('border', 'border-slate-700/80', 'bg-slate-900/60');
+                }
+            });
+        }
+
+        function toggleFormulaModal(show) {
+            playSound('click');
+            const modal = document.getElementById('formula-modal');
+            if (show) modal.classList.remove('hidden');
+            else modal.classList.add('hidden');
+        }
+
+        // --- GENERADOR DE EJERCICIOS ALGEBRAICOS ---
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function pickRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function formatTerm(coef, variable) {
+            if (coef === 1) return variable;
+            return `${coef}${variable}`;
+        }
+
+        function formatSqTerm(coef, variable) {
+            const c2 = coef * coef;
+            return c2 === 1 ? `${variable}²` : `${c2}${variable}²`;
+        }
+
+        function formatCubeTerm(coef, variable) {
+            const c3 = coef * coef * coef;
+            return c3 === 1 ? `${variable}³` : `${c3}${variable}³`;
+        }
+
+        // 1. Generar Cuadrado de Binomio (Positivo o Negativo)
+        function generateBinomio(level) {
+            const variables = ['x', 'a', 'y', 'm'];
+            const v = pickRandom(variables);
+            const isPositive = Math.random() < 0.5;
+            const c = level === 'basico' ? 1 : randInt(2, 4);
+            const b = level === 'basico' ? randInt(2, 8) : randInt(2, 6);
+
+            const termA = formatTerm(c, v);
+            const sign = isPositive ? '+' : '-';
+            const expr = `(${termA} ${sign} ${b})²`;
+
+            const a2 = formatSqTerm(c, v);
+            const twoAB = 2 * c * b;
+            const b2 = b * b;
+
+            const correct = `${a2} ${sign} ${twoAB}${v} + ${b2}`;
+
+            // Distractores inteligentes (errores típicos de estudiantes)
+            const wrongNoMiddle = `${a2} ${sign} ${b2}`; // Olvidar el doble producto
+            const wrongSignMiddle = `${a2} ${isPositive ? '-' : '+'} ${twoAB}${v} + ${b2}`; // Equivocarse de signo en 2ab
+            const wrongNoDouble = `${a2} ${sign} ${c * b}${v} + ${b2}`; // Olvidar multiplicar por 2 (solo a*b)
+            const wrongEndSign = `${a2} ${sign} ${twoAB}${v} - ${b2}`; // Poner -b² al final
+
+            const distractors = Array.from(new Set([wrongNoMiddle, wrongSignMiddle, wrongNoDouble, wrongEndSign]))
+                .filter(d => d !== correct)
+                .slice(0, 3);
+
+            const steps = [
+                `1. Cuadrado del 1° término: (${termA})² = ${a2}`,
+                `2. Doble producto: ${isPositive ? '+' : '-'}2(${termA})(${b}) = ${sign}${twoAB}${v}`,
+                `3. Cuadrado del 2° término: (${b})² = +${b2}`,
+                `Resultado: ${correct}`
+            ];
+
+            return {
+                categoryName: isPositive ? 'Cuadrado de Binomio (+)' : 'Cuadrado de Binomio (-)',
+                instruction: 'Desarrolla el cuadrado del binomio:',
+                expression: expr,
+                correct,
+                options: shuffle([correct, ...distractors]),
+                steps,
+                tip: isPositive
+                    ? 'Recuerda la fórmula (a + b)² = a² + 2ab + b². No olvides el doble producto del centro.'
+                    : '¡Cuidado con los signos! En (a - b)² = a² - 2ab + b², el término del medio es negativo, pero el último (+b²) siempre es positivo.'
+            };
+        }
+
+        // 2. Generar Suma por la Diferencia
+        function generateDiferencia(level) {
+            const variables = ['x', 'a', 'n', 'b'];
+            const v = pickRandom(variables);
+            const c = level === 'basico' ? 1 : randInt(2, 5);
+            const b = level === 'basico' ? randInt(2, 9) : randInt(2, 7);
+
+            const termA = formatTerm(c, v);
+            const order = Math.random() < 0.5;
+            const expr = order
+                ? `(${termA} + ${b})(${termA} - ${b})`
+                : `(${termA} - ${b})(${termA} + ${b})`;
+
+            const a2 = formatSqTerm(c, v);
+            const b2 = b * b;
+            const correct = `${a2} - ${b2}`;
+
+            // Distractores típicos
+            const wrongPlus = `${a2} + ${b2}`; // Poner + en lugar de -
+            const wrongTrinomial = `${a2} - ${2 * c * b}${v} - ${b2}`; // Confundir con trinomio
+            const wrongNoSqB = `${a2} - ${b}`; // No elevar al cuadrado el segundo término
+            const wrongNoSqA = `${termA} - ${b2}`; // No elevar al cuadrado el primer término
+
+            const distractors = Array.from(new Set([wrongPlus, wrongTrinomial, wrongNoSqB, wrongNoSqA]))
+                .filter(d => d !== correct)
+                .slice(0, 3);
+
+            const steps = [
+                `1. Identificamos los términos: 1° término = ${termA}, 2° término = ${b}`,
+                `2. Cuadrado del 1° término: (${termA})² = ${a2}`,
+                `3. Restamos el cuadrado del 2° término: -(${b})² = -${b2}`,
+                `Resultado: ${correct}`
+            ];
+
+            return {
+                categoryName: 'Suma por la Diferencia',
+                instruction: 'Resuelve el producto de binomios conjugados:',
+                expression: expr,
+                correct,
+                options: shuffle([correct, ...distractors]),
+                steps,
+                tip: 'En (a + b)(a - b) = a² - b², los términos centrales se cancelan y siempre queda una RESTA de cuadrados.'
+            };
+        }
+
+        // 3. Generar Suma de Cubos
+        function generateCubos(level) {
+            const variables = ['x', 'y', 'a', 'm'];
+            const v = pickRandom(variables);
+            const c = level === 'basico' ? 1 : randInt(2, 3);
+            const b = level === 'basico' ? randInt(2, 5) : randInt(2, 4);
+
+            const cubeA = formatCubeTerm(c, v);
+            const cubeB = b * b * b;
+            const expr = `${cubeA} + ${cubeB}`;
+
+            const rootA = formatTerm(c, v);
+            const a2 = formatSqTerm(c, v);
+            const ab = c * b;
+            const b2 = b * b;
+
+            const correct = `(${rootA} + ${b})(${a2} - ${ab}${v} + ${b2})`;
+
+            // Distractores típicos
+            const wrongSignMid = `(${rootA} + ${b})(${a2} + ${ab}${v} + ${b2})`; // Poner +ab en vez de -ab
+            const wrongTwoAB = `(${rootA} + ${b})(${a2} - ${2 * ab}${v} + ${b2})`; // Poner -2ab como en trinomio cuadrado
+            const wrongFirstSign = `(${rootA} - ${b})(${a2} + ${ab}${v} + ${b2})`; // Confundir con diferencia de cubos
+            const wrongNoSqB = `(${rootA} + ${b})(${a2} - ${ab}${v} + ${b})`; // No elevar b al cuadrado
+
+            const distractors = Array.from(new Set([wrongSignMid, wrongTwoAB, wrongFirstSign, wrongNoSqB]))
+                .filter(d => d !== correct)
+                .slice(0, 3);
+
+            const steps = [
+                `1. Extraemos raíces cúbicas: ∛(${cubeA}) = ${rootA}  y  ∛(${cubeB}) = ${b}`,
+                `2. Primer factor (suma de bases): (${rootA} + ${b})`,
+                `3. Segundo factor (a² - ab + b²): (${a2} - (${rootA})(${b}) + ${b}²) = (${a2} - ${ab}${v} + ${b2})`,
+                `Resultado: ${correct}`
+            ];
+
+            return {
+                categoryName: 'Suma de Cubos',
+                instruction: 'Factoriza la suma de cubos aplicando a³ + b³:',
+                expression: expr,
+                correct,
+                options: shuffle([correct, ...distractors]),
+                steps,
+                tip: 'Fórmula: a³ + b³ = (a + b)(a² - ab + b²). Fíjate que el término central del trinomio lleva signo MENOS (-ab) y NO se multiplica por 2.'
+            };
+        }
+
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function buildQuestionSet() {
+            const list = [];
+            const usedExpressions = new Set();
+
+            while (list.length < state.totalQuestions) {
+                let q;
+                if (state.category === 'binomio') {
+                    q = generateBinomio(state.level);
+                } else if (state.category === 'diferencia') {
+                    q = generateDiferencia(state.level);
+                } else if (state.category === 'cubos') {
+                    q = generateCubos(state.level);
+                } else {
+                    const mod = list.length % 3;
+                    if (mod === 0) q = generateBinomio(state.level);
+                    else if (mod === 1) q = generateDiferencia(state.level);
+                    else q = generateCubos(state.level);
+                }
+
+                if (!usedExpressions.has(q.expression)) {
+                    usedExpressions.add(q.expression);
+                    list.push(q);
+                }
+            }
+            return state.category === 'mix' ? shuffle(list) : list;
+        }
+
+        // --- CONTROL DEL FLUJO DE JUEGO ---
+        function startGame() {
+            playSound('click');
+            const nameInput = document.getElementById('student-name').value.trim();
+            const parallelSelect = document.getElementById('student-parallel');
+            state.studentName = nameInput || 'Estudiante de Noveno EGB';
+            state.studentParallel = parallelSelect ? parallelSelect.value : 'Paralelo A';
+            state.currentIndex = 0;
+            state.score = 0;
+            state.streak = 0;
+            state.maxStreak = 0;
+            state.correctCount = 0;
+            state.lives = 3;
+            state.lastPayload = null;
+            state.questions = buildQuestionSet();
+
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-results').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+
+            renderQuestion();
+        }
+
+        function updateHUD() {
+            const qNum = state.currentIndex + 1;
+            document.getElementById('hud-current').textContent = qNum;
+            document.getElementById('hud-total').textContent = state.totalQuestions;
+            document.getElementById('hud-score').textContent = state.score;
+            document.getElementById('hud-streak').textContent = state.streak;
+
+            const streakBox = document.getElementById('streak-container');
+            if (state.streak >= 3) {
+                streakBox.classList.add('streak-glow', 'border-amber-500');
+            } else {
+                streakBox.classList.remove('streak-glow', 'border-amber-500');
+            }
+
+            // Vidas
+            let hearts = '';
+            for (let i = 0; i < 3; i++) {
+                hearts += i < state.lives ? '❤️' : '🖤';
+            }
+            document.getElementById('hud-lives').textContent = hearts;
+
+            // Barra de progreso
+            const pct = (qNum / state.totalQuestions) * 100;
+            document.getElementById('hud-progress-bar').style.width = `${pct}%`;
+        }
+
+        function renderQuestion() {
+            state.answeredCurrent = false;
+            updateHUD();
+
+            const q = state.questions[state.currentIndex];
+            document.getElementById('hud-cat-badge').textContent = q.categoryName;
+            document.getElementById('q-instruction').textContent = q.instruction;
+            document.getElementById('q-expression').textContent = q.expression;
+
+            // Ocultar retroalimentación
+            const fbBox = document.getElementById('feedback-box');
+            fbBox.classList.add('hidden');
+
+            // Renderizar opciones
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'option-btn btn-arcade p-4 sm:p-5 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border-2 border-slate-700/90 hover:border-indigo-400 text-left flex items-center gap-3.5 transition';
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-600 flex items-center justify-center font-extrabold text-xs text-indigo-300 shrink-0">
+                        ${letters[idx]}
+                    </span>
+                    <span class="math-font text-sm sm:text-base md:text-lg font-bold text-white break-words">
+                        ${opt}
+                    </span>
+                `;
+                btn.onclick = () => handleAnswer(opt, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selectedOption, clickedBtn) {
+            if (state.answeredCurrent) return;
+            state.answeredCurrent = true;
+
+            const q = state.questions[state.currentIndex];
+            const isCorrect = selectedOption === q.correct;
+            const allBtns = document.querySelectorAll('.option-btn');
+
+            allBtns.forEach(btn => {
+                btn.disabled = true;
+                const optText = btn.querySelector('.math-font').textContent.trim();
+                if (optText === q.correct) {
+                    btn.classList.remove('border-slate-700/90', 'bg-slate-900/90');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-500/20');
+                } else if (btn === clickedBtn && !isCorrect) {
+                    btn.classList.remove('border-slate-700/90', 'bg-slate-900/90');
+                    btn.classList.add('border-rose-500', 'bg-rose-500/20');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            const fbBox = document.getElementById('feedback-box');
+            const fbIcon = document.getElementById('feedback-icon');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbTip = document.getElementById('feedback-error-tip');
+            const fbSteps = document.getElementById('feedback-steps');
+
+            fbSteps.innerHTML = q.steps.map(s => `<div>• ${s}</div>`).join('');
+
+            if (isCorrect) {
+                playSound('correct');
+                state.correctCount++;
+                state.streak++;
+                if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+
+                const bonus = (state.streak - 1) * 20;
+                const gained = 100 + bonus;
+                state.score += gained;
+
+                fbBox.className = 'mt-6 text-left rounded-2xl p-5 border border-emerald-500/50 bg-emerald-950/40 transition-all';
+                fbIcon.textContent = '🎉';
+                fbTitle.textContent = `¡Correcto! +${gained} puntos ${state.streak >= 2 ? `(Racha x${state.streak} 🔥)` : ''}`;
+                fbTitle.className = 'font-extrabold text-base sm:text-lg text-emerald-300';
+                fbTip.textContent = 'Has aplicado correctamente la regla del producto notable.';
+                fbTip.className = 'text-xs sm:text-sm mt-1 text-emerald-200/80';
+            } else {
+                playSound('wrong');
+                state.streak = 0;
+                state.lives = Math.max(0, state.lives - 1);
+
+                const card = document.getElementById('question-card');
+                card.classList.add('animate-shake');
+                setTimeout(() => card.classList.remove('animate-shake'), 450);
+
+                fbBox.className = 'mt-6 text-left rounded-2xl p-5 border border-rose-500/50 bg-rose-950/40 transition-all';
+                fbIcon.textContent = '💡';
+                fbTitle.textContent = '¡Casi! Revisa la regla paso a paso';
+                fbTitle.className = 'font-extrabold text-base sm:text-lg text-rose-300';
+                fbTip.textContent = q.tip;
+                fbTip.className = 'text-xs sm:text-sm mt-1 text-rose-200';
+            }
+
+            updateHUD();
+
+            const btnNext = document.getElementById('btn-next');
+            if (state.lives === 0 || state.currentIndex + 1 >= state.totalQuestions) {
+                btnNext.innerHTML = '<span>Ver Resultados y Certificado</span> <span>🏆</span>';
+            } else {
+                btnNext.innerHTML = '<span>Siguiente Reto</span> <span>➔</span>';
+            }
+
+            fbBox.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            if (state.lives === 0 || state.currentIndex + 1 >= state.totalQuestions) {
+                finishGame();
+            } else {
+                state.currentIndex++;
+                renderQuestion();
+            }
+        }
+
+        // --- PANTALLA FINAL Y REPORTE ---
+        function finishGame() {
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-results').classList.remove('hidden');
+
+            const answeredTotal = state.lives === 0 ? (state.currentIndex + 1) : state.totalQuestions;
+            const accuracy = Math.round((state.correctCount / state.totalQuestions) * 100);
+
+            document.getElementById('res-score').textContent = state.score;
+            document.getElementById('res-correct').textContent = `${state.correctCount}/${state.totalQuestions}`;
+            document.getElementById('res-accuracy').textContent = `${accuracy}%`;
+            document.getElementById('res-streak').textContent = `${state.maxStreak} 🔥`;
+
+            if (accuracy >= 80) {
+                playSound('win');
+                document.getElementById('res-emoji').textContent = '🏆';
+                document.getElementById('res-headline').textContent = '¡Excelente Dominio Algebraico!';
+                document.getElementById('res-subhead').textContent = 'Has superado el desafío con un rendimiento sobresaliente.';
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+                }
+            } else if (accuracy >= 50) {
+                playSound('win');
+                document.getElementById('res-emoji').textContent = '⭐';
+                document.getElementById('res-headline').textContent = '¡Buen Intento! Sigue Practicando';
+                document.getElementById('res-subhead').textContent = 'Vas por buen camino. Repasa las fórmulas para alcanzar el 100%.';
+            } else {
+                document.getElementById('res-emoji').textContent = '📚';
+                document.getElementById('res-headline').textContent = 'Misión Finalizada — ¡A Repasar!';
+                document.getElementById('res-subhead').textContent = 'Consulta las Fórmulas de Ayuda e inténtalo nuevamente.';
+            }
+
+            // Llenar Certificado
+            const topicLabels = {
+                mix: 'Productos Notables (Desafío Mixto)',
+                binomio: 'Cuadrado de un Binomio (a ± b)²',
+                diferencia: 'Suma por la Diferencia (a + b)(a - b)',
+                cubos: 'Suma de Cubos (a³ + b³)'
+            };
+            const levelLabel = state.level === 'basico' ? 'Nivel Básico' : 'Nivel Avanzado';
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('es-EC', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
+                            ' • ' + now.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' });
+
+            document.getElementById('cert-student').textContent = state.studentName;
+            document.getElementById('cert-parallel').textContent = state.studentParallel;
+            document.getElementById('cert-date').textContent = dateStr;
+            document.getElementById('cert-topic').textContent = topicLabels[state.category];
+            document.getElementById('cert-grade').textContent = `${levelLabel} • ${state.correctCount}/${state.totalQuestions} (${accuracy}%) • ${state.score} pts`;
+            document.getElementById('cert-code').textContent = `ID: #PN-${Math.floor(1000 + Math.random() * 9000)}`;
+
+            // Preparar y enviar el registro automáticamente a Google Sheets
+            state.lastPayload = {
+                estudiante: state.studentName,
+                paralelo: state.studentParallel,
+                tema: `${topicLabels[state.category]} (${levelLabel})`,
+                puntaje: `${state.correctCount}/${state.totalQuestions}`,
+                porcentaje: `${accuracy}%`
+            };
+            sendRegistrationToSheets();
+        }
+
+        function setSyncBadge(statusType, message) {
+            const badge = document.getElementById('sync-status-badge');
+            const icon = document.getElementById('sync-status-icon');
+            const text = document.getElementById('sync-status-text');
+            if (!badge || !icon || !text) return;
+
+            text.textContent = message;
+            if (statusType === 'sending') {
+                icon.textContent = '⏳';
+                badge.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs sm:text-sm font-bold text-amber-300';
+            } else if (statusType === 'success') {
+                icon.textContent = '✓';
+                badge.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs sm:text-sm font-bold text-emerald-300';
+            } else {
+                icon.textContent = '⚠️';
+                badge.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs sm:text-sm font-bold text-rose-300';
+            }
+        }
+
+        async function sendRegistrationToSheets() {
+            if (!state.lastPayload) return;
+            setSyncBadge('sending', 'Enviando registro a Google Sheets...');
+
+            try {
+                await fetch(GOOGLE_SCRIPT_WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8'
+                    },
+                    body: JSON.stringify(state.lastPayload)
+                });
+                setSyncBadge('success', 'Registrado en Google Sheets ✓');
+            } catch (err) {
+                console.error('Error al registrar partida:', err);
+                setSyncBadge('error', 'No se pudo enviar. Pulsa "Reenviar registro".');
+            }
+        }
+
+        function copySummary() {
+            const text = [
+                'REPORTE - DESAFÍO DE PRODUCTOS NOTABLES (Noveno EGB)',
+                `Estudiante: ${state.studentName} (${state.studentParallel})`,
+                `Tema: ${document.getElementById('cert-topic').textContent}`,
+                `Resultado: ${document.getElementById('cert-grade').textContent}`,
+                `Mejor Racha: ${state.maxStreak} aciertos seguidos`,
+                `Fecha: ${document.getElementById('cert-date').textContent}`
+            ].join('\n');
+
+            const tempArea = document.createElement('textarea');
+            tempArea.value = text;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempArea);
+
+            const btnText = document.getElementById('copy-btn-text');
+            btnText.textContent = '¡Copiado al portapapeles!';
+            setTimeout(() => { btnText.textContent = 'Copiar Resumen'; }, 2200);
+        }
+
+        function restartSameConfig() {
+            startGame();
+        }
+
+        function goToMenu() {
+            playSound('click');
+            document.getElementById('screen-results').classList.add('hidden');
+            document.getElementById('screen-start').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
